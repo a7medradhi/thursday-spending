@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3a34">
+  <title>Thursday Spending</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f3a34'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23f3c969' font-family='Georgia'>T</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+:root {
+--bg: #f6f2ea;
+--card: #fffdf8;
+--ink: #1d2422;
+--muted: #6c716c;
+--line: #e6dfd2;
+--deep: #1f3a34;
+--deep-2: #2c5047;
+--gold: #f3c969;
+--good: #2f7d5b;
+--bad: #b8482f;
+--radius: 18px;
+--shadow: 0 1px 2px rgba(30, 40, 35, .06), 0 6px 20px rgba(30, 40, 35, .06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+background: var(--bg); color: var(--ink);
+-webkit-font-smoothing: antialiased; font-size: 15px;
+}
+.app { max-width: 640px; margin: 0 auto; padding: 16px 16px 96px; }
+h1, h2, h3, .num-big { font-family: Fraunces, Georgia, serif; font-weight: 650; letter-spacing: -.01em; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 18px; margin: 26px 4px 10px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.brand { display: flex; gap: 12px; align-items: center; }
+.mark { width: 40px; height: 40px; border-radius: 12px; background: var(--deep); color: var(--gold);
+display: grid; place-items: center; font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 650; }
+.userbox { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.chip { background: #ebe4d6; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 500; }
+.banner { background: #fff4d6; border: 1px solid #f0dca0; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.banner.error { background: #fdeae5; border-color: #f2c2b5; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+.hero { background: linear-gradient(160deg, var(--deep), var(--deep-2)); color: #f6f2ea; border: 0; padding: 20px; }
+.hero .muted { color: #b9cbc4; }
+.hero-top { display: flex; justify-content: space-between; align-items: baseline; }
+.hero .label { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; font-weight: 600; color: var(--gold); }
+.num-big { font-size: 44px; line-height: 1.05; margin: 6px 0 2px; }
+.num-big small { font-size: 18px; font-family: Inter, sans-serif; font-weight: 500; opacity: .8; margin-right: 4px; }
+.hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.hero-grid div { background: rgba(255,255,255,.07); border-radius: 12px; padding: 10px; }
+.hero-grid b { display: block; font-size: 16px; font-weight: 600; margin-top: 2px; }
+.hero-grid span { font-size: 11px; color: #b9cbc4; }
+.bar { height: 8px; background: rgba(255,255,255,.14); border-radius: 99px; overflow: hidden; margin-top: 14px; }
+.bar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.stat .k { font-size: 12px; color: var(--muted); }
+.stat .v { font-size: 20px; font-weight: 600; margin-top: 2px; }
+.btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--deep); color: #fff; border-color: var(--deep); }
+.btn.gold { background: var(--gold); color: var(--deep); border-color: var(--gold); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
+.btn.danger { color: var(--bad); }
+.btn:disabled { opacity: .5; }
+.fab { position: fixed; right: max(16px, calc(50% - 304px)); bottom: 84px; z-index: 5; border-radius: 999px; padding: 14px 20px; box-shadow: 0 8px 24px rgba(31,58,52,.35); }
+.period { margin-top: 22px; }
+.period-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 8px; }
+.period-head h3 { font-size: 16px; margin: 0; }
+.list { padding: 0; overflow: hidden; }
+.row { border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row-main { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 16px; cursor: pointer; align-items: center; }
+.row-main:hover { background: #faf6ee; }
+.row .date { font-weight: 600; }
+.row .sub { font-size: 12px; color: var(--muted); }
+.row .right { text-align: right; }
+.row .bal { font-weight: 600; }
+.row.upcoming .row-main { opacity: .72; }
+.tag { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; padding: 2px 6px; border-radius: 6px; margin-left: 6px; vertical-align: 2px; }
+.tag.today { background: var(--gold); color: var(--deep); }
+.tag.next { background: #e3ece8; color: var(--deep); }
+.details { padding: 0 16px 14px; background: #fbf8f1; border-top: 1px dashed var(--line); }
+.item { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.item:last-of-type { border-bottom: 0; }
+.item .what { font-weight: 500; }
+.item .meta { font-size: 12px; color: var(--muted); }
+.calc { font-size: 12px; color: var(--muted); padding: 10px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px;
+padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(246,242,234,.92); backdrop-filter: blur(10px); border-top: 1px solid var(--line); z-index: 6; }
+.tabs button { flex: 0 1 160px; border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--muted); padding: 10px; border-radius: 12px; cursor: pointer; }
+.tabs button.active { background: var(--deep); color: #fff; }
+.catbar { margin: 12px 0; }
+.catbar .lbl { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
+.catbar .track { height: 10px; background: #eee7da; border-radius: 99px; overflow: hidden; }
+.catbar .track i { display: block; height: 100%; background: var(--deep-2); border-radius: 99px; }
+label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+input, select, textarea { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); border-color: var(--deep); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+select.inline { width: auto; padding: 8px 10px; }
+.dlg { border: 0; border-radius: 20px; padding: 20px; width: min(520px, calc(100% - 24px)); background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.dlg::backdrop { background: rgba(20, 30, 27, .45); }
+.dlg h3 { margin: 0 0 4px; font-size: 20px; }
+.signin { text-align: center; padding: 48px 20px; }
+.signin h2 { font-size: 26px; margin: 0 0 8px; }
+.empty { text-align: center; padding: 28px 16px; color: var(--muted); }
+.rules-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.rules-row > div:first-child { grid-column: 1 / -1; }
+.rules-row label { margin-top: 0; }
+@media (max-width: 420px) { .num-big { font-size: 38px; } .hero-grid b { font-size: 14px; } }
+</style>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="top">
+      <div class="brand">
+        <span class="mark">T</span>
+        <div>
+          <h1>Thursday Spending</h1>
+          <p id="subtitle" class="muted small">Where the Thursday money goes</p>
+        </div>
+      </div>
+      <div id="userbox" class="userbox"></div>
+    </header>
+    <div id="banner"></div>
+    <main id="view"></main>
+    <nav id="tabs" class="tabs" hidden>
+      <button data-tab="fridays" class="active">Days</button>
+      <button data-tab="insights">Insights</button>
+      <button data-tab="settings" data-editor-only>Settings</button>
+    </nav>
+  </div>
+
+  <dialog id="dlg" class="dlg">
+    <form id="dlgForm" method="dialog"></form>
+  </dialog>
+
+  <script>
+/* ===== EDIT ONLY THIS PART ===== */
+window.FT_CONFIG = {
+  firebaseConfig: {
+    apiKey: "AIzaSyACgJFHfWIT7ckOom3PITTpWwojeoRHPu4",
+    authDomain: "thursday-spending.firebaseapp.com",
+    projectId: "thursday-spending",
+    storageBucket: "thursday-spending.firebasestorage.app",
+    messagingSenderId: "930389795883",
+    appId: "1:930389795883:web:0b2f3b1a0083d36f9fb66e"
+  },
+  access: {
+    editor: "xahmedradhi@gmail.com",
+    viewers: ["tammambayan@gmail.com"]
+  }
+};
+/* ===== DO NOT EDIT BELOW ===== */
+</script>
+<script type="module">
+const pad = n => String(n).padStart(2, '0');
+const toKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return toKey(d); };
+const todayKey = () => toKey(new Date());
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmtDate = (k, withYear = false) => {
+const d = fromKey(k);
+return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}${withYear ? ' ' + d.getFullYear() : ''}`;
+};
+const fmtShort = k => { const d = fromKey(k); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+function salaryDate(year, month0) {
+const d = new Date(year, month0, 25);
+if (d.getDay() === 5) d.setDate(24);
+if (d.getDay() === 6) d.setDate(23);
+return toKey(d);
+}
+function periodFor(k) {
+const d = fromKey(k);
+let y = d.getFullYear(), m = d.getMonth();
+let start = salaryDate(y, m);
+if (k < start) { m -= 1; if (m < 0) { m = 11; y -= 1; } start = salaryDate(y, m); }
+let ny = y, nm = m + 1; if (nm > 11) { nm = 0; ny += 1; }
+const end = addDays(salaryDate(ny, nm), -1);
+return { id: start, name: `${MONTHS[m]} ${y} salary`, start, end };
+}
+const nextPeriod = p => periodFor(addDays(p.end, 1));
+const DEFAULT_DAY_CHANGES = [{ from: '2026-11-25', weekday: 5 }, { from: '2026-12-10', weekday: 4 }];
+function weekdayOn(settings, k) {
+const ch = [...(settings?.dayChanges?.length ? settings.dayChanges : DEFAULT_DAY_CHANGES)].sort((a, b) => a.from.localeCompare(b.from));
+let w = ch[0].weekday;
+for (const c of ch) if (c.from <= k) w = Number(c.weekday);
+return w;
+}
+const isSpendingDay = (settings, k) => fromKey(k).getDay() === weekdayOn(settings, k);
+const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dayName = k => DAY_NAMES[fromKey(k).getDay()];
+function periodStats(p, settings) {
+let days = 0, fridays = [];
+for (let k = p.start; k <= p.end; k = addDays(k, 1)) {
+days++;
+if (isSpendingDay(settings, k)) fridays.push(k);
+}
+return { days, fridays };
+}
+function ruleFor(settings, periodStart) {
+const rules = [...(settings.rules || [])].sort((a, b) => a.from.localeCompare(b.from));
+let r = rules[0];
+for (const x of rules) if (x.from <= periodStart) r = x;
+return r || { monthly: 147, weekday: 2.5 };
+}
+function fridayBudget(settings, p) {
+const { days, fridays } = periodStats(p, settings);
+const r = ruleFor(settings, p.start);
+if (!fridays.length) return 0;
+return round3((Number(r.monthly) - Number(r.weekday) * (days - fridays.length)) / fridays.length);
+}
+const round3 = n => Math.round((Number(n) + Number.EPSILON) * 1000) / 1000;
+const nearestFriday = (k, settings) => { for (let i = 0; i < 14; i++) { const x = addDays(k, -i); if (isSpendingDay(settings, x)) return x; } return k; };
+const upcomingFriday = (k, settings) => { for (let i = 0; i < 14; i++) { const x = addDays(k, i); if (isSpendingDay(settings, x)) return x; } return k; };
+function buildLedger(settings, expenses, today = todayKey()) {
+const start = settings.startDate || '2026-11-25';
+const byFriday = {};
+for (const e of expenses) (byFriday[e.friday] ||= []).push(e);
+const lastPeriod = nextPeriod(periodFor(today));
+const firstFri = upcomingFriday(start, settings);
+const maxExp = expenses.reduce((m, e) => (e.friday > m ? e.friday : m), '');
+const horizon = maxExp > lastPeriod.end ? periodFor(maxExp).end : lastPeriod.end;
+const rows = [];
+let balance = round3(settings.openingBalance || 0);
+const budgetCache = {};
+const days = [];
+for (let k = firstFri; k <= horizon; k = addDays(k, 1)) if (isSpendingDay(settings, k)) days.push(k);
+for (const k of Object.keys(byFriday)) if (k >= firstFri && !days.includes(k)) days.push(k);
+days.sort();
+for (const f of days) {
+const p = periodFor(f);
+const budget = isSpendingDay(settings, f) ? (budgetCache[p.id] ??= fridayBudget(settings, p)) : 0;
+const items = (byFriday[f] || []).slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+const spent = round3(items.reduce((s, e) => s + Number(e.amount), 0));
+const carriedIn = balance;
+const available = round3(carriedIn + budget);
+balance = round3(available - spent);
+rows.push({
+friday: f, period: p, budget, carriedIn, available, spent, balance, items,
+status: f < today ? 'past' : f === today ? 'today' : 'upcoming'
+});
+}
+return rows;
+}
+function categoryTotals(rows) {
+const t = {};
+for (const r of rows) for (const e of r.items) t[e.category || 'Other'] = round3((t[e.category || 'Other'] || 0) + Number(e.amount));
+return Object.entries(t).sort((a, b) => b[1] - a[1]);
+}
+const { firebaseConfig, access } = window.FT_CONFIG;
+const DEFAULT_SETTINGS = {
+startDate: '2026-11-25',
+openingBalance: 0,
+rules: [{ from: '2026-11-25', monthly: 147, weekday: 2.5 }],
+categories: ['Restaurant', 'Coffee & snacks', 'Groceries', 'Outing', 'Shopping', 'Gifts', 'Fuel', 'Family', 'Other']
+};
+const configured = !!(firebaseConfig && firebaseConfig.apiKey);
+const isDemo = !configured;
+function roleFor(email) {
+if (isDemo) return localStorage.getItem('ft-demo-role') || 'editor';
+const e = (email || '').toLowerCase();
+if (e && e === (access.editor || '').toLowerCase()) return 'editor';
+if ((access.viewers || []).map(v => v.toLowerCase()).includes(e)) return 'viewer';
+return 'none';
+}
+function demoStore() {
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let listeners = [];
+const emit = () => listeners.forEach(cb => cb(read('ft-exp', []), read('ft-settings', null)));
+return {
+async init(onUser) { onUser({ email: 'demo@example.com', displayName: 'Demo' }); },
+async signIn() {}, async signOut() {},
+subscribe(cb) { listeners.push(cb); emit(); return () => { listeners = listeners.filter(l => l !== cb); }; },
+async addExpense(e) { const x = read('ft-exp', []); x.push({ ...e, id: crypto.randomUUID(), createdAt: Date.now() }); write('ft-exp', x); emit(); },
+async updateExpense(id, e) { write('ft-exp', read('ft-exp', []).map(x => x.id === id ? { ...x, ...e } : x)); emit(); },
+async deleteExpense(id) { write('ft-exp', read('ft-exp', []).filter(x => x.id !== id)); emit(); },
+async saveSettings(s) { write('ft-settings', s); emit(); }
+};
+}
+async function firebaseStore() {
+const V = '10.12.2';
+const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+const app = initializeApp(firebaseConfig);
+const auth = A.getAuth(app);
+const db = F.initializeFirestore(app, { localCache: F.persistentLocalCache() });
+const user = () => auth.currentUser?.email || '';
+return {
+async init(onUser) { A.onAuthStateChanged(auth, u => onUser(u)); },
+async signIn() { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); },
+async signOut() { await A.signOut(auth); },
+subscribe(cb, onError) {
+let exp = [], settings = null, gotE = false, gotS = false;
+const fire = () => { if (gotE && gotS) cb(exp, settings); };
+const u1 = F.onSnapshot(F.collection(db, 'expenses'), snap => {
+exp = snap.docs.map(d => {
+const x = d.data();
+return { ...x, id: d.id, createdAt: x.createdAt?.toMillis?.() ?? x.createdAt ?? 0 };
+});
+gotE = true; fire();
+}, onError);
+const u2 = F.onSnapshot(F.doc(db, 'settings', 'main'), snap => { settings = snap.exists() ? snap.data() : null; gotS = true; fire(); }, onError);
+return () => { u1(); u2(); };
+},
+async addExpense(e) { await F.addDoc(F.collection(db, 'expenses'), { ...e, createdAt: F.serverTimestamp(), createdBy: user() }); },
+async updateExpense(id, e) { await F.updateDoc(F.doc(db, 'expenses', id), { ...e, updatedAt: F.serverTimestamp() }); },
+async deleteExpense(id) { await F.deleteDoc(F.doc(db, 'expenses', id)); },
+async saveSettings(s) { await F.setDoc(F.doc(db, 'settings', 'main'), s); }
+};
+}
+async function createStore() { return configured ? firebaseStore() : demoStore(); }
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n, sign = false) => {
+const v = round3(n);
+const s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+return (v < 0 ? '−' : sign && v > 0 ? '+' : '') + s;
+};
+const cls = n => (round3(n) < 0 ? 'neg' : round3(n) > 0 ? 'pos' : '');
+const state = {
+store: null, user: null, role: 'none',
+expenses: [], settings: { ...DEFAULT_SETTINGS }, ledger: [],
+tab: 'fridays', open: new Set(), insightPeriod: 'current', loaded: false, error: ''
+};
+(async function boot() {
+try {
+state.store = await createStore();
+} catch (e) {
+showBanner('Could not load Firebase. Check your internet connection and the settings at the top of index.html.', true);
+return;
+}
+if (isDemo) showDemoBanner();
+let unsub = null;
+await state.store.init(user => {
+state.user = user; state.role = user ? roleFor(user.email) : 'none';
+unsub?.(); unsub = null; state.loaded = false;
+renderUser();
+if (user && state.role !== 'none') {
+unsub = state.store.subscribe((exp, settings) => {
+state.expenses = exp;
+state.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+state.loaded = true; state.error = '';
+recompute(); render();
+}, err => { state.error = err.message; render(); });
+}
+render();
+});
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+})();
+function recompute() { state.ledger = buildLedger(state.settings, state.expenses, todayKey()); }
+const canEdit = () => state.role === 'editor';
+function showBanner(html, error = false) { $('#banner').innerHTML = `<div class="banner ${error ? 'error' : ''}">${html}</div>`; }
+function showDemoBanner() {
+const role = roleFor();
+showBanner(`<span><b>Demo mode</b>: data stays in this browser until you add your Firebase config.</span>
+<select class="inline" id="demoRole"><option value="editor" ${role === 'editor' ? 'selected' : ''}>View as Ahmed (editor)</option><option value="viewer" ${role === 'viewer' ? 'selected' : ''}>View as Bayan (view only)</option></select>`);
+$('#demoRole').onchange = e => {
+try { localStorage.setItem('ft-demo-role', e.target.value); } catch {}
+state.role = e.target.value; if (state.role !== 'editor' && state.tab === 'settings') state.tab = 'fridays';
+renderUser(); render();
+};
+}
+function renderUser() {
+const box = $('#userbox');
+if (!state.user || isDemo) { box.innerHTML = isDemo ? '' : ''; return; }
+box.innerHTML = `<span class="chip">${state.role === 'editor' ? 'Editor' : state.role === 'viewer' ? 'View only' : 'No access'}</span>
+<button class="btn ghost" id="signOut">Sign out</button>`;
+$('#signOut').onclick = () => state.store.signOut();
+}
+function render() {
+const view = $('#view');
+const tabs = $('#tabs');
+if (!state.user) {
+tabs.hidden = true;
+view.innerHTML = `<div class="card signin">
+<h2>Thursday Spending</h2>
+<p class="muted">Track what we spend each Thursday and see what's left for the coming ones.</p>
+<button class="btn primary" id="signIn">Sign in with Google</button></div>`;
+$('#signIn').onclick = () => state.store.signIn().catch(e => showBanner(esc(e.message), true));
+return;
+}
+if (state.role === 'none') {
+tabs.hidden = true;
+view.innerHTML = `<div class="card signin"><h2>No access</h2>
+<p class="muted">${esc(state.user.email)} isn't on the list for this tracker. Ask Ahmed to add this email.</p>
+<button class="btn" id="so">Sign out</button></div>`;
+$('#so').onclick = () => state.store.signOut();
+return;
+}
+tabs.hidden = false;
+tabs.querySelectorAll('button').forEach(b => {
+b.classList.toggle('active', b.dataset.tab === state.tab);
+if (b.hasAttribute('data-editor-only')) b.hidden = !canEdit();
+});
+if (!state.loaded) { view.innerHTML = `<div class="empty">${state.error ? 'Could not load data: ' + esc(state.error) : 'Loading…'}</div>`; return; }
+if (state.tab === 'insights') return renderInsights(view);
+if (state.tab === 'settings' && canEdit()) return renderSettings(view);
+renderFridays(view);
+}
+function focusRows() {
+const today = todayKey();
+const L = state.ledger;
+const next = L.find(r => r.friday >= today);
+const lastPast = [...L].reverse().find(r => r.friday < today);
+return { next, lastPast };
+}
+function renderFridays(view) {
+const today = todayKey();
+const { next, lastPast } = focusRows();
+const L = state.ledger;
+if (!L.length) { view.innerHTML = `<div class="empty">No spending days yet. Check the start date in Settings.</div>`; return; }
+const balanceNow = lastPast ? lastPast.balance : round3(state.settings.openingBalance || 0);
+let hero = '';
+if (next) {
+const isToday = next.friday === today;
+const left = next.balance;
+const pct = next.available > 0 ? Math.min(100, Math.max(0, next.spent / next.available * 100)) : 0;
+hero = `<section class="card hero">
+<div class="hero-top"><span class="label">${isToday ? 'Today · ' + dayName(next.friday) : 'Next ' + dayName(next.friday)}</span><span class="muted small">${fmtDate(next.friday, true)}</span></div>
+<div class="num-big num"><small>BD</small>${money(isToday ? left : next.available)}</div>
+<div class="muted small">${isToday ? 'left to spend today' : 'available to spend'}</div>
+<div class="hero-grid">
+<div><span>${dayName(next.friday)} budget</span><b class="num">${money(next.budget)}</b></div>
+<div><span>Carried in</span><b class="num">${money(next.carriedIn, true)}</b></div>
+<div><span>${isToday ? 'Spent today' : 'Balance now'}</span><b class="num">${money(isToday ? next.spent : balanceNow)}</b></div>
+</div>
+${isToday ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}
+</section>`;
+}
+const cur = periodFor(today);
+const curRows = L.filter(r => r.period.id === cur.id);
+const curSpent = round3(curRows.reduce((s, r) => s + r.spent, 0));
+const curBudget = round3(curRows.reduce((s, r) => s + r.budget, 0));
+const stats = `<div class="stats">
+<div class="card stat"><div class="k">Spent on spending days · ${esc(cur.name)}</div><div class="v num">${money(curSpent)}</div><div class="k">of ${money(curBudget)} budgeted</div></div>
+<div class="card stat"><div class="k">Running balance</div><div class="v num ${cls(balanceNow)}">${money(balanceNow)}</div><div class="k">after ${lastPast ? fmtShort(lastPast.friday) : 'start'}</div></div>
+</div>`;
+const upcomingRows = L.filter(r => r.friday >= today).slice(0, 4);
+const coming = upcomingRows.length ? `<section class="period">
+<div class="period-head"><h3>Coming up</h3><span class="muted small">if nothing is spent before</span></div>
+<div class="card list">${upcomingRows.map(r => rowHtml(r, next)).join('')}</div>
+</section>` : '';
+const groups = [];
+for (const r of [...L].reverse().filter(r => r.friday < today)) {
+let g = groups.find(x => x.id === r.period.id);
+if (!g) groups.push(g = { id: r.period.id, period: r.period, rows: [] });
+g.rows.push(r);
+}
+const list = groups.map(g => {
+const spent = round3(g.rows.reduce((s, r) => s + r.spent, 0));
+const per = g.rows[0].budget;
+return `<section class="period">
+<div class="period-head"><h3>${esc(g.period.name)}</h3><span class="muted small">${fmtShort(g.period.start)} – ${fmtShort(g.period.end)} · ${money(per)} each spending day</span></div>
+<div class="card list">${g.rows.map(r => rowHtml(r, next)).join('')}</div>
+<p class="muted small" style="padding:8px 4px 0">Spent this period: <b class="num">${money(spent)}</b></p>
+</section>`;
+}).join('');
+view.innerHTML = hero + stats + coming + (list ? `<h2>Past spending days</h2>` + list : '') + (canEdit() ? `<button class="btn gold fab" id="add">+ Add expense</button>` : '');
+if (canEdit()) $('#add').onclick = () => openExpense();
+bindRows(view);
+}
+function rowHtml(r, next) {
+const open = state.open.has(r.friday);
+const tag = r.status === 'today' ? '<span class="tag today">Today</span>' : (next && r.friday === next.friday ? '<span class="tag next">Next</span>' : '');
+const sub = r.status === 'upcoming'
+? `${esc(r.period.name)} · budget ${money(r.budget)} · up to ${money(r.available)}`
+: `${r.items.length} item${r.items.length === 1 ? '' : 's'} · spent ${money(r.spent)} of ${money(r.available)}`;
+return `<div class="row ${r.status}" data-f="${r.friday}">
+<div class="row-main" role="button" tabindex="0" aria-expanded="${open}">
+<div><div class="date">${fmtDate(r.friday)}${tag}</div><div class="sub num">${sub}</div></div>
+<div class="right"><div class="bal num ${cls(r.balance)}">${money(r.balance)}</div><div class="sub">balance after</div></div>
+</div>
+${open ? detailsHtml(r) : ''}
+</div>`;
+}
+function detailsHtml(r) {
+const items = r.items.length ? r.items.map(e => `<div class="item">
+<div><div class="what">${esc(e.item)}</div><div class="meta">${esc(e.category)}${e.note ? ' · ' + esc(e.note) : ''}</div></div>
+<div class="num">${money(e.amount)}</div>
+${canEdit() ? `<button class="btn ghost" data-edit="${esc(e.id)}" type="button" aria-label="Edit">Edit</button>` : '<span></span>'}
+</div>`).join('') : `<div class="empty" style="padding:14px">Nothing recorded${r.status === 'upcoming' ? ' yet' : ''}.</div>`;
+return `<div class="details">
+<div class="calc num"><span>Carried in ${money(r.carriedIn, true)}</span><span>+ Budget ${money(r.budget)}</span><span>= Available ${money(r.available)}</span><span>− Spent ${money(r.spent)}</span><span><b>= ${money(r.balance)}</b></span></div>
+${items}
+${canEdit() ? `<div class="actions"><button class="btn" type="button" data-addfor="${r.friday}">+ Add to ${fmtShort(r.friday)}</button></div>` : ''}
+</div>`;
+}
+function bindRows(root) {
+root.querySelectorAll('.row-main').forEach(el => {
+const toggle = () => {
+const f = el.parentElement.dataset.f;
+state.open.has(f) ? state.open.delete(f) : state.open.add(f);
+render();
+};
+el.onclick = toggle;
+el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+});
+root.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openExpense(state.expenses.find(x => x.id === b.dataset.edit)));
+root.querySelectorAll('[data-addfor]').forEach(b => b.onclick = () => openExpense(null, b.dataset.addfor));
+}
+function openExpense(existing = null, friday = null) {
+const dlg = $('#dlg'), form = $('#dlgForm');
+const today = todayKey();
+const defFri = existing?.friday || friday || nearestFriday(today, state.settings);
+const upcoming = state.ledger.filter(r => r.friday > today).slice(0, 2).map(r => r.friday);
+const options = [...new Set([...state.ledger.filter(r => r.friday <= today).map(r => r.friday), ...upcoming, defFri])].sort().reverse();
+const cats = state.settings.categories?.length ? state.settings.categories : DEFAULT_SETTINGS.categories;
+const catOpts = [...new Set([...cats, ...(existing && !cats.includes(existing.category) ? [existing.category] : [])])];
+form.innerHTML = `
+<h3>${existing ? 'Edit expense' : 'Add expense'}</h3>
+<p class="muted small">Amounts in BD (3 decimals).</p>
+<label for="f-fri">Day</label>
+<select id="f-fri">${options.map(f => `<option value="${f}" ${f === defFri ? 'selected' : ''}>${fmtDate(f, true)}</option>`).join('')}</select>
+<label for="f-item">What was it for?</label>
+<input id="f-item" maxlength="120" required placeholder="e.g. Lunch at Saffron" value="${esc(existing?.item || '')}">
+<div class="grid2">
+<div><label for="f-amt">Amount (BD)</label>
+<input id="f-amt" type="number" inputmode="decimal" step="0.001" min="0.001" required placeholder="0.000" value="${existing ? esc(existing.amount) : ''}"></div>
+<div><label for="f-cat">Category</label>
+<select id="f-cat">${catOpts.map(c => `<option ${c === (existing?.category || cats[0]) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+</div>
+<label for="f-note">Note (optional)</label>
+<input id="f-note" maxlength="200" value="${esc(existing?.note || '')}">
+<p id="f-err" class="small neg"></p>
+<div class="actions">
+${existing ? '<button type="button" class="btn danger" id="f-del" style="margin-right:auto">Delete</button>' : ''}
+<button type="button" class="btn" id="f-cancel">Cancel</button>
+<button type="submit" class="btn primary" id="f-save">${existing ? 'Save' : 'Add'}</button>
+</div>`;
+$('#f-cancel').onclick = () => dlg.close();
+if (existing) $('#f-del').onclick = async () => {
+if (!$('#f-del').dataset.sure) { $('#f-del').dataset.sure = 1; $('#f-del').textContent = 'Tap again to delete'; return; }
+await guard(() => state.store.deleteExpense(existing.id)); dlg.close();
+};
+form.onsubmit = async ev => {
+ev.preventDefault();
+const amount = round3(parseFloat($('#f-amt').value));
+const item = $('#f-item').value.trim();
+if (!item) return ($('#f-err').textContent = 'Please say what it was for.');
+if (!(amount > 0)) return ($('#f-err').textContent = 'Enter an amount above 0.');
+const data = { friday: $('#f-fri').value, item, amount, category: $('#f-cat').value, note: $('#f-note').value.trim() };
+$('#f-save').disabled = true;
+const ok = await guard(() => existing ? state.store.updateExpense(existing.id, data) : state.store.addExpense(data));
+if (ok) { state.open.add(data.friday); dlg.close(); render(); } else $('#f-save').disabled = false;
+};
+dlg.showModal();
+setTimeout(() => $('#f-item').focus(), 50);
+}
+async function guard(fn) {
+try { await fn(); return true; }
+catch (e) { showBanner('Could not save: ' + esc(e.message), true); return false; }
+}
+function renderInsights(view) {
+const today = todayKey();
+const past = state.ledger.filter(r => r.friday <= today);
+const periods = [];
+for (const r of [...past].reverse()) if (!periods.find(p => p.id === r.period.id)) periods.push(r.period);
+const curId = periodFor(today).id;
+let sel = state.insightPeriod === 'current' ? (periods.find(p => p.id === curId)?.id || periods[0]?.id || 'all') : state.insightPeriod;
+const rows = sel === 'all' ? past : past.filter(r => r.period.id === sel);
+const spent = round3(rows.reduce((s, r) => s + r.spent, 0));
+const budget = round3(rows.reduce((s, r) => s + r.budget, 0));
+const avg = rows.length ? round3(spent / rows.length) : 0;
+const cats = categoryTotals(rows);
+const max = cats[0]?.[1] || 1;
+const items = rows.flatMap(r => r.items.map(e => ({ ...e, friday: r.friday }))).sort((a, b) => b.amount - a.amount).slice(0, 5);
+view.innerHTML = `
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 4px 12px">
+<h2 style="margin:0">Where the money goes</h2>
+<select class="inline" id="ins-p">
+${periods.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+<option value="all" ${sel === 'all' ? 'selected' : ''}>All time</option>
+</select>
+</div>
+<div class="stats" style="margin-top:0">
+<div class="card stat"><div class="k">Spent</div><div class="v num">${money(spent)}</div><div class="k">across ${rows.length} spending day${rows.length === 1 ? '' : 's'}</div></div>
+<div class="card stat"><div class="k">Budgeted</div><div class="v num">${money(budget)}</div><div class="k num ${cls(budget - spent)}">${money(budget - spent, true)} vs budget</div></div>
+<div class="card stat"><div class="k">Average per spending day</div><div class="v num">${money(avg)}</div></div>
+<div class="card stat"><div class="k">Biggest category</div><div class="v" style="font-size:17px">${cats[0] ? esc(cats[0][0]) : '—'}</div><div class="k num">${cats[0] ? money(cats[0][1]) + ' · ' + Math.round(cats[0][1] / (spent || 1) * 100) + '%' : ''}</div></div>
+</div>
+<h2>By category</h2>
+<div class="card">${cats.length ? cats.map(([c, v]) => `<div class="catbar">
+<div class="lbl"><span>${esc(c)}</span><span class="num">${money(v)} <span class="muted">· ${Math.round(v / (spent || 1) * 100)}%</span></span></div>
+<div class="track"><i style="width:${v / max * 100}%"></i></div></div>`).join('') : '<div class="empty">No expenses yet.</div>'}</div>
+<h2>Biggest items</h2>
+<div class="card list">${items.length ? items.map(e => `<div class="row"><div class="row-main" style="cursor:default">
+<div><div class="date">${esc(e.item)}</div><div class="sub">${fmtDate(e.friday)} · ${esc(e.category)}</div></div>
+<div class="right num bal">${money(e.amount)}</div></div></div>`).join('') : '<div class="empty">No expenses yet.</div>'}</div>
+<div class="actions"><button class="btn" id="csv">Download CSV</button></div>`;
+$('#ins-p').onchange = e => { state.insightPeriod = e.target.value; render(); };
+$('#csv').onclick = downloadCsv;
+}
+function downloadCsv() {
+const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+const lines = [['Date', 'Day', 'Salary period', 'Item', 'Category', 'Amount (BD)', 'Note'].map(q).join(',')];
+for (const r of state.ledger) for (const e of r.items) lines.push([r.friday, dayName(r.friday), r.period.name, e.item, e.category, money(e.amount).replace(/,/g, ''), e.note].map(q).join(','));
+lines.push('', ['Date', 'Day', 'Salary period', 'Budget', 'Carried in', 'Available', 'Spent', 'Balance after'].map(q).join(','));
+for (const r of state.ledger) lines.push([r.friday, dayName(r.friday), r.period.name, r.budget, r.carriedIn, r.available, r.spent, r.balance].map(q).join(','));
+const a = document.createElement('a');
+a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
+a.download = `spending-days-${todayKey()}.csv`; a.click();
+}
+function renderSettings(view) {
+const s = state.settings;
+const rules = [...(s.rules || [])].sort((a, b) => a.from.localeCompare(b.from));
+const cur = periodFor(todayKey());
+const st = periodStats(cur, s), r = ruleFor(s, cur.start);
+view.innerHTML = `
+<h2 style="margin-top:4px">Spending day budget formula</h2>
+<div class="card">
+<p class="muted small" style="margin-bottom:10px">Same as your Excel: each salary period (25th, or the Thursday before if the 25th is a Friday or Saturday) gives every spending day
+<b>(monthly daily spending − daily budget × other days) ÷ spending days</b>.<br>
+${esc(cur.name)}: (${money(r.monthly)} − ${money(r.weekday)} × ${st.days - st.fridays.length}) ÷ ${st.fridays.length} = <b class="num">${money(fridayBudget(s, cur))}</b></p>
+<div id="rules">${rules.map((x, i) => ruleRow(x, i)).join('')}</div>
+<button class="btn" id="addRule" type="button">+ New amounts from a later period</button>
+<p class="muted small" style="margin-top:8px">Changing amounts? Add a new line starting from the salary date it applies to, so past days keep their budget.</p>
+</div>
+<h2>Spending day</h2>
+<div class="card">
+<p class="muted small" style="margin-bottom:10px">Which day gets the special budget. Add a line when it changes; earlier days keep their old one.</p>
+<div id="days">${(s.dayChanges?.length ? s.dayChanges : DEFAULT_DAY_CHANGES).map(dayRow).join('')}</div>
+<button class="btn" id="addDay" type="button">+ Change the day from a date</button>
+</div>
+<h2>Running balance</h2>
+<div class="card grid2">
+<div><label for="s-start">Start tracking from</label><input id="s-start" type="date" value="${esc(s.startDate)}"></div>
+<div><label for="s-open">Opening balance (BD)</label><input id="s-open" type="number" step="0.001" value="${esc(s.openingBalance || 0)}"></div>
+</div>
+<h2>Categories</h2>
+<div class="card"><label for="s-cats" style="margin-top:0">One per line</label>
+<textarea id="s-cats" rows="6">${esc((s.categories || []).join('\n'))}</textarea></div>
+<div class="actions"><button class="btn primary" id="saveS">Save settings</button></div>
+${state.expenses.length === 0 ? `<h2>Bring in your Excel Fridays</h2>
+<div class="card"><p class="small muted">Adds your two Fridays already in the Excel as single lines: 27 Nov (20.020) and 4 Dec (10.279). You can split them into items later.</p>
+<div class="actions"><button class="btn" id="seed">Add them</button></div></div>` : ''}
+<p class="muted small" style="margin-top:20px">Signed in as ${esc(state.user?.email || '')}</p>`;
+$('#addRule').onclick = () => {
+const box = $('#rules'); const i = box.children.length;
+box.insertAdjacentHTML('beforeend', ruleRow({ from: periodFor(todayKey()).start, monthly: r.monthly, weekday: r.weekday }, i));
+bindRuleDeletes();
+};
+bindRuleDeletes();
+$('#addDay').onclick = () => { $('#days').insertAdjacentHTML('beforeend', dayRow({ from: todayKey(), weekday: weekdayOn(s, todayKey()) })); bindRuleDeletes(); };
+$('#saveS').onclick = async () => {
+const rs = [...document.querySelectorAll('.rules-row:not(.day-row)')].map(row => ({
+from: row.querySelector('[data-k=from]').value,
+monthly: round3(parseFloat(row.querySelector('[data-k=monthly]').value) || 0),
+weekday: round3(parseFloat(row.querySelector('[data-k=weekday]').value) || 0)
+})).filter(x => x.from);
+if (!rs.length) return showBanner('Keep at least one budget line.', true);
+const dc = [...document.querySelectorAll('.day-row')].map(row => ({
+from: row.querySelector('[data-k=from]').value, weekday: Number(row.querySelector('[data-k=weekday]').value)
+})).filter(x => x.from).sort((x, y) => x.from.localeCompare(y.from));
+if (!dc.length) return showBanner('Keep at least one spending day line.', true);
+const next = {
+...s, rules: rs, dayChanges: dc,
+startDate: $('#s-start').value || s.startDate,
+openingBalance: round3(parseFloat($('#s-open').value) || 0),
+categories: $('#s-cats').value.split('\n').map(x => x.trim()).filter(Boolean)
+};
+if (await guard(() => state.store.saveSettings(next))) { $('#saveS').textContent = 'Saved ✓'; setTimeout(() => { const b = $('#saveS'); if (b) b.textContent = 'Save settings'; }, 1500); }
+};
+const seed = $('#seed');
+if (seed) seed.onclick = async () => {
+seed.disabled = true;
+await guard(async () => {
+await state.store.addExpense({ friday: '2026-11-27', item: 'Friday spending (from Excel)', category: 'Other', amount: 20.02, note: 'Imported total' });
+await state.store.addExpense({ friday: '2026-12-04', item: 'Friday spending (from Excel)', category: 'Other', amount: 10.279, note: 'Imported total' });
+});
+state.tab = 'fridays'; render();
+};
+}
+function ruleRow(x, i) {
+return `<div class="rules-row">
+<div><label>From</label><input type="date" data-k="from" value="${esc(x.from)}"></div>
+<div><label>Monthly (BD)</label><input type="number" step="0.001" data-k="monthly" value="${esc(x.monthly)}"></div>
+<div><label>Daily (other days)</label><input type="number" step="0.001" data-k="weekday" value="${esc(x.weekday)}"></div>
+<button class="btn ghost" type="button" data-delrule title="Remove">✕</button>
+</div>`;
+}
+function dayRow(x) {
+return `<div class="rules-row day-row">
+<div><label>From</label><input type="date" data-k="from" value="${esc(x.from)}"></div>
+<div style="grid-column: span 2"><label>Spending day</label><select data-k="weekday">${DAY_NAMES.map((n, i) => `<option value="${i}" ${Number(x.weekday) === i ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+<button class="btn ghost" type="button" data-delrule title="Remove">✕</button>
+</div>`;
+}
+function bindRuleDeletes() {
+document.querySelectorAll('[data-delrule]').forEach(b => b.onclick = () => {
+const row = b.parentElement, sel = row.classList.contains('day-row') ? '.day-row' : '.rules-row:not(.day-row)';
+if (document.querySelectorAll(sel).length > 1) row.remove();
+});
+}
+</script>
+</body>
+</html>
