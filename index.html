@@ -415,7 +415,7 @@ function focusRows() {
 const today = todayKey();
 const L = state.ledger;
 const next = L.find(r => r.friday >= today);
-const lastPast = [...L].reverse().find(r => r.friday < today);
+const lastPast = [...L].reverse().find(r => r.friday < today || r.items.length);
 return { next, lastPast };
 }
 function renderFridays(view) {
@@ -431,12 +431,12 @@ const left = next.balance;
 const pct = next.available > 0 ? Math.min(100, Math.max(0, next.spent / next.available * 100)) : 0;
 hero = `<section class="card hero">
 <div class="hero-top"><span class="label">${isToday ? 'Today · ' + dayName(next.friday) : 'Next ' + dayName(next.friday)}</span><span class="muted small">${fmtDate(next.friday, true)}</span></div>
-<div class="num-big num"><small>BD</small>${money(isToday ? left : next.available)}</div>
-<div class="muted small">${isToday ? 'left to spend today' : 'available to spend'}</div>
+<div class="num-big num"><small>BD</small>${money(left)}</div>
+<div class="muted small">${next.spent ? 'left to spend' : 'available to spend'}</div>
 <div class="hero-grid">
 <div><span>${dayName(next.friday)} budget</span><b class="num">${money(next.budget)}</b></div>
 <div><span>Carried in</span><b class="num">${money(next.carriedIn, true)}</b></div>
-<div><span>${isToday ? 'Spent today' : 'Balance now'}</span><b class="num">${money(isToday ? next.spent : balanceNow)}</b></div>
+<div><span>Spent so far</span><b class="num">${money(next.spent)}</b></div>
 </div>
 ${isToday ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}
 </section>`;
@@ -566,7 +566,7 @@ catch (e) { showBanner('Could not save: ' + esc(e.message), true); return false;
 }
 function renderInsights(view) {
 const today = todayKey();
-const past = state.ledger.filter(r => r.friday <= today);
+const past = state.ledger.filter(r => r.friday <= today || r.items.length);
 const periods = [];
 for (const r of [...past].reverse()) if (!periods.find(p => p.id === r.period.id)) periods.push(r.period);
 const curId = periodFor(today).id;
